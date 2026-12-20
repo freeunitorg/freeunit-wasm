@@ -517,7 +517,7 @@ like
 
                WebAssembly Module Linear Memory / Process Memory Layout
 
-(The above is assuming *–target=wasm32-wasi*, i.e 32bit)
+(The above is assuming *--target=wasm32-wasip1*, i.e 32bit)
 
 A chunk of memory from the heap is allocated at Unit WebAssembly
 language module startup.

@@ -106,7 +106,7 @@
         },
         "rust-echo-request": {
             "type": "wasm",
-            "module": "/path/to/unit-wasm/examples/rust/echo-request/target/wasm32-wasi/debug/rust_echo_request.wasm",
+            "module": "/path/to/unit-wasm/examples/rust/echo-request/target/wasm32-wasip1/debug/rust_echo_request.wasm",
             "request_handler": "uwr_request_handler",
             "malloc_handler": "luw_malloc_handler",
             "free_handler": "luw_free_handler",
@@ -124,7 +124,7 @@
         },
         "rust-large-upload": {
             "type": "wasm",
-            "module": "/path/to/src/unit-wasm/examples/rust/large-upload/target/wasm32-wasi/debug/rust_large_upload.wasm",
+            "module": "/path/to/src/unit-wasm/examples/rust/large-upload/target/wasm32-wasip1/debug/rust_large_upload.wasm",
             "request_handler": "uwr_request_handler",
             "malloc_handler": "luw_malloc_handler",
             "free_handler": "luw_free_handler",
@@ -139,7 +139,7 @@
         },
         "rust-hello-world": {
             "type": "wasm",
-            "module": "/path/to/unit-wasm/examples/rust/hello-world/target/wasm32-wasi/debug/rust_hello_world.wasm",
+            "module": "/path/to/unit-wasm/examples/rust/hello-world/target/wasm32-wasip1/debug/rust_hello_world.wasm",
             "request_handler": "uwr_request_handler",
             "malloc_handler": "luw_malloc_handler",
             "free_handler": "luw_free_handler"

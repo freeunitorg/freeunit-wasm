@@ -18,6 +18,11 @@ on:
       - 'src/**'
       - '.github/workflows/build_tests.yaml'
 
+# wasi-sysroot and libclang_rt from this wasi-sdk release.  Since 26 the
+# runtime archive is libclang_rt-<N>.0.tar.gz with one directory per target.
+env:
+  WASI_SDK: 27
+
 jobs:
   # GitHub Currently only supports running directly on Ubuntu,
   # for any other Linux we need to use a container.
@@ -32,15 +37,18 @@ jobs:
       - name: Install tools/deps
         run: |
           dnf -y install git wget clang llvm compiler-rt lld make wasi-libc-devel cargo rust rust-std-static-wasm32-wasip1
-          mkdir $(dirname $(clang -print-runtime-dir))/wasi
-          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/libclang_rt.builtins-wasm32-wasi-25.0.tar.gz | tar --strip-components=1 -xvzf - -C $(dirname $(clang -print-runtime-dir))/wasi
+          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/libclang_rt-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
+          rt=$(clang --target=wasm32-wasip1 -rtlib=compiler-rt -print-libgcc-file-name)
+          mkdir -p $(dirname $rt)
+          cp ${RUNNER_TEMP}/libclang_rt-${WASI_SDK}.0/wasm32-unknown-wasip1/libclang_rt.builtins.a $rt
+          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/wasi-sysroot-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: "0"
 
       - name: make
-        run: make V=1 E=1 all
+        run: make WASI_SYSROOT=${RUNNER_TEMP}/wasi-sysroot-${WASI_SDK}.0 V=1 E=1 all
 
   debian-testing:
     runs-on: ubuntu-latest
@@ -53,18 +61,47 @@ jobs:
         run: |
           apt-get -y update
           apt-get -y install git curl wget wasi-libc make clang llvm lld
-          mkdir $(dirname $(clang -print-runtime-dir))/wasi
-          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/libclang_rt.builtins-wasm32-wasi-25.0.tar.gz | tar --strip-components=1 -xvzf - -C $(dirname $(clang -print-runtime-dir))/wasi
+          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/libclang_rt-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
+          rt=$(clang --target=wasm32-wasip1 -rtlib=compiler-rt -print-libgcc-file-name)
+          mkdir -p $(dirname $rt)
+          cp ${RUNNER_TEMP}/libclang_rt-${WASI_SDK}.0/wasm32-unknown-wasip1/libclang_rt.builtins.a $rt
           curl https://sh.rustup.rs -sSf | sh -s -- -y
           . "$HOME/.cargo/env"
           rustup target add wasm32-wasip1
-          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/wasi-sysroot-25.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
+          wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/wasi-sysroot-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: "0"
 
       - name: make
         run: |
           . "$HOME/.cargo/env"
-          make WASI_SYSROOT=${RUNNER_TEMP}/wasi-sysroot-25.0 V=1 E=1 all
+          make WASI_SYSROOT=${RUNNER_TEMP}/wasi-sysroot-${WASI_SDK}.0 V=1 E=1 all
+
+  # Alpine packages wasi-libc and wasi-compiler-rt for wasm32-wasip1, with
+  # the sysroot in /usr/share/wasi-sysroot, so this job uses no wasi-sdk
+  # download: it checks the distro toolchain and the sysroot autodetection
+  # in shared.mk.
+  alpine:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ 'alpine:edge', 'alpine:3.25' ]
+
+    container:
+      image: ${{ matrix.image }}
+
+    steps:
+      - name: Install tools/deps
+        run: |
+          apk add git make clang clang-dev llvm lld wasi-libc wasi-compiler-rt cargo rust-wasm
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: "0"
+
+      - name: make
+        run: make V=1 E=1 all

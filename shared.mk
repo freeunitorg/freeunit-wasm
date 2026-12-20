@@ -8,6 +8,16 @@ ifneq ("$(wildcard /usr/wasm32-wasi)", "")
 else ifneq ("$(wildcard /usr/local/share/wasi-sysroot)", "")
         # FreeBSD
         WASI_SYSROOT ?= /usr/local/share/wasi-sysroot
+else ifneq ("$(wildcard /usr/share/wasi-sysroot)", "")
+        # Alpine
+        WASI_SYSROOT ?= /usr/share/wasi-sysroot
+endif
+
+# bindgen (src/rust/unit-wasm-sys) parses unit-wasm.h with libclang for
+# the cargo target.  Without the sysroot it takes <stdint.h> and friends
+# from the host's /usr/include.
+ifneq ("$(WASI_SYSROOT)", "")
+        export BINDGEN_EXTRA_CLANG_ARGS ?= --sysroot=$(WASI_SYSROOT)
 endif
 
 # By default compiler etc output is hidden, use
@@ -46,6 +56,6 @@ CFLAGS  += -Wall -Wextra -Wdeclaration-after-statement -Wvla \
            -Wmissing-prototypes -Wstrict-prototypes -Wold-style-definition \
            -Wimplicit-function-declaration -Wimplicit-int -Wint-conversion \
            -std=gnu11 -g -fno-common -fno-strict-aliasing \
-           --target=wasm32-wasi --sysroot=$(WASI_SYSROOT)
+           --target=wasm32-wasip1 --sysroot=$(WASI_SYSROOT)
 LDFLAGS  = -Wl,--no-entry,--export=__heap_base,--export=__data_end,--export=malloc,--export=free,--stack-first,-z,stack-size=$$((8*1024*1024)) \
            -mexec-model=reactor --rtlib=compiler-rt

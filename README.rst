@@ -70,20 +70,20 @@ Requirements
 
 - `clang` (with WebAssembly target support)
 - `wasi-sysroot` (WASI SDK)
-- For Rust: `rustc`, `cargo`, `wasm32-wasi` target
+- For Rust: `rustc`, `cargo`, `wasm32-wasip1` target
 
 On Fedora:
 
 .. code-block:: console
 
-    # dnf install clang lld wasi-libc-devel cargo rust rust-std-static-wasm32-wasi
+    # dnf install clang lld wasi-libc-devel cargo rust rust-std-static-wasm32-wasip1
 
 On Debian/Ubuntu:
 
 .. code-block:: console
 
     # apt install wasi-libc make clang lld
-    $ rustup target add wasm32-wasi
+    $ rustup target add wasm32-wasip1
 
 Changes from upstream
 ---------------------
