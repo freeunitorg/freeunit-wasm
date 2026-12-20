@@ -1,0 +1,41 @@
+name: Layout
+
+# unit-wasm.h and FreeUnit's src/wasm/nxt_wasm.h describe the same
+# memory: the host writes the request, the module reads it.  Check both
+# against one table of offsets, on every change here and once a week for
+# changes in FreeUnit.
+
+on:
+  push:
+    branches: main
+    paths:
+      - 'src/c/include/**'
+      - 'tools/check-layout.sh'
+      - '.github/workflows/layout.yaml'
+  pull_request:
+    branches: main
+    paths:
+      - 'src/c/include/**'
+      - 'tools/check-layout.sh'
+      - '.github/workflows/layout.yaml'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-layout:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get nxt_wasm.h from FreeUnit
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/nxt_wasm.h" \
+            https://raw.githubusercontent.com/freeunitorg/freeunit/master/src/wasm/nxt_wasm.h
+
+      - name: Check
+        run: make check-layout NXT_WASM_H="$RUNNER_TEMP/nxt_wasm.h"
