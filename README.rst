@@ -76,13 +76,13 @@ On Fedora:
 
 .. code-block:: console
 
-    # dnf install clang lld wasi-libc-devel cargo rust rust-std-static-wasm32-wasip1
+    # dnf install make clang llvm lld wasi-libc-devel cargo rust rust-std-static-wasm32-wasip1
 
 On Debian/Ubuntu:
 
 .. code-block:: console
 
-    # apt install wasi-libc make clang lld
+    # apt install wasi-libc make clang llvm lld
     $ rustup target add wasm32-wasip1
 
 Changes from upstream

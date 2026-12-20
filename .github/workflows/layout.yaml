@@ -9,12 +9,14 @@ on:
   push:
     branches: main
     paths:
+      - Makefile
       - 'src/c/include/**'
       - 'tools/check-layout.sh'
       - '.github/workflows/layout.yaml'
   pull_request:
     branches: main
     paths:
+      - Makefile
       - 'src/c/include/**'
       - 'tools/check-layout.sh'
       - '.github/workflows/layout.yaml'
