@@ -27,8 +27,16 @@ jobs:
   # GitHub Currently only supports running directly on Ubuntu,
   # for any other Linux we need to use a container.
 
+  # sysroot "distro" builds with Fedora's own /usr/wasm32-wasi, which has
+  # only wasm32-wasi directories, so shared.mk must find it and pick the
+  # wasm32-wasi target by itself.
   fedora-rawhide:
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        sysroot: [ 'wasi-sdk', 'distro' ]
 
     container:
       image: fedora:rawhide
@@ -38,9 +46,11 @@ jobs:
         run: |
           dnf -y install git wget clang llvm compiler-rt lld make wasi-libc-devel cargo rust rust-std-static-wasm32-wasip1
           wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/libclang_rt-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
-          rt=$(clang --target=wasm32-wasip1 -rtlib=compiler-rt -print-libgcc-file-name)
-          mkdir -p $(dirname $rt)
-          cp ${RUNNER_TEMP}/libclang_rt-${WASI_SDK}.0/wasm32-unknown-wasip1/libclang_rt.builtins.a $rt
+          for t in wasm32-wasip1 wasm32-wasi; do
+            rt=$(clang --target=$t -rtlib=compiler-rt -print-libgcc-file-name 2>/dev/null)
+            mkdir -p $(dirname $rt)
+            cp ${RUNNER_TEMP}/libclang_rt-${WASI_SDK}.0/wasm32-unknown-wasip1/libclang_rt.builtins.a $rt
+          done
           wget -O- https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/wasi-sysroot-${WASI_SDK}.0.tar.gz | tar -xzf - -C ${RUNNER_TEMP}
 
       - uses: actions/checkout@v4
@@ -48,7 +58,12 @@ jobs:
           fetch-depth: "0"
 
       - name: make
-        run: make WASI_SYSROOT=${RUNNER_TEMP}/wasi-sysroot-${WASI_SDK}.0 V=1 E=1 all
+        run: |
+          if [ "${{ matrix.sysroot }}" = wasi-sdk ]; then
+            make WASI_SYSROOT=${RUNNER_TEMP}/wasi-sysroot-${WASI_SDK}.0 V=1 E=1 all
+          else
+            make V=1 E=1 all
+          fi
 
   debian-testing:
     runs-on: ubuntu-latest
