@@ -44,6 +44,10 @@ clean:
 	@echo "Cleaning: rust examples"
 	@$(MAKE) $(MAKE_OPTS) -C examples/rust clean
 
+.PHONY: check-layout
+check-layout:
+	@tools/check-layout.sh $(NXT_WASM_H)
+
 .PHONY: tags
 tags:
 	@echo "Generating ctags..."
@@ -62,6 +66,8 @@ help:
 	@echo "  docker  	 - Builds demo docker images"
 	@echo "  clean		 - Removes auto generated artifacts"
 	@echo "  tags		 - Generate ctags"
+	@echo "  check-layout	 - Checks struct layout against FreeUnit"
+	@echo "		   (NXT_WASM_H=path/to/src/wasm/nxt_wasm.h)"
 	@echo
 	@echo "Variables:"
 	@echo "  make CC=            - Specify compiler to use"
